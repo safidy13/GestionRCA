@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+ <title>Document d'Analyse des Causes Racines</title>
+  <style>
+    /* (tout ton style inchangé) */
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:#333;background-color:#f8f9fa;}
+    .container{max-width:1200px;margin:0 auto;background-color:white;box-shadow:0 0 20px rgba(0,0,0,0.1);margin-top:20px;margin-bottom:20px;}
+    .header{display:flex;justify-content:space-between;align-items:flex-start;padding:30px;border-bottom:2px solid #e9ecef;background:linear-gradient(135deg,#f8f9fa 0%,#e9ecef 100%);}
+    .logo-section{display:flex;flex-direction:column;align-items:flex-start;}
+    .document-subtitle{text-align:right;font-size:1rem;color:#6c757d;margin-top:10px;}
+    .document-title{text-align:center;font-size:1.8rem;font-weight:bold;color:#495057;margin-top:20px;}
+    .content{padding:30px;}
+    .section{margin-bottom:40px;}
+    .section-title{font-size:1.4rem;font-weight:bold;color:#495057;margin-bottom:20px;padding:10px 0;border-bottom:2px solid #007bff;}
+    .form-table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+    .form-table td{padding:12px;border:1px solid #dee2e6;vertical-align:top;}
+    .form-table .label{background-color:#f8f9fa;font-weight:600;color:#495057;width:25%;}
+    .form-table .field{background-color:white;width:75%;}
+    .form-table .full-width{width:100%;}
+    .form-table .half-width{width:50%;}
+    .input-field{width:100%;padding:8px 12px;border:1px solid #ced4da;border-radius:4px;font-size:14px;transition:border-color 0.15s ease-in-out;}
+    .input-field:focus{outline:none;border-color:#007bff;box-shadow:0 0 0 0.2rem rgba(0,123,255,0.25);}
+    .input-field:disabled{background-color:#e9ecef;color:#6c757d;cursor:not-allowed;}
+    .textarea-field{width:100%;padding:12px;border:1px solid #ced4da;border-radius:4px;font-size:14px;min-height:100px;resize:vertical;font-family:inherit;}
+    .textarea-field:focus{outline:none;border-color:#007bff;box-shadow:0 0 0 0.2rem rgba(0,123,255,0.25);}
+    .textarea-field:disabled{background-color:#e9ecef;color:#6c757d;cursor:not-allowed;}
+    .checkbox-group{display:flex;gap:20px;align-items:center;}
+    .checkbox-item{display:flex;align-items:center;gap:8px;}
+    .checkbox-item input[type="checkbox"]{width:18px;height:18px;accent-color:#007bff;}
+    .checkbox-item label{font-size:14px;color:#495057;}
+    .checkbox-item input[type="checkbox"]:disabled + label{color:#6c757d;}
+    .action-history{margin-top:30px;}
+    .action-table{width:100%;border-collapse:collapse;margin-top:15px;}
+    .action-table th,.action-table td{padding:12px;border:1px solid #dee2e6;text-align:left;}
+    .action-table th{background-color:#007bff;color:white;font-weight:600;}
+    .action-table .action-header{text-align:center;font-weight:bold;background-color:#495057;color:#fff;}
+    .footer{text-align:right;padding:20px 30px;border-top:1px solid #e9ecef;color:#6c757d;font-size:14px;}
+    .required{color:#dc3545;font-weight:bold;}
+    .info-text{font-size:12px;color:#6c757d;font-style:italic;margin-top:5px;}
+    
+    /* AJOUT: Styles pour les boutons d'approbation */
+    .approval-section{margin-top:40px;padding:20px;border:2px solid #ffc107;border-radius:8px;background-color:#fff8e1;}
+    .approval-buttons{display:flex;gap:15px;margin-top:15px;}
+    .btn-approval{padding:12px 24px;border:none;border-radius:6px;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.3s ease;}
+    .btn-approve{background-color:#28a745;color:white;}
+    .btn-approve:hover{background-color:#218838;}
+    .btn-reject{background-color:#dc3545;color:white;}
+    .btn-reject:hover{background-color:#c82333;}
+    .btn-submit{background-color:#007bff;color:white;padding:10px 20px;border:none;border-radius:4px;cursor:pointer;}
+    .btn-submit:hover{background-color:#0056b3;}
+    .btn-submit:disabled{background-color:#6c757d;cursor:not-allowed;}
+    .status-message{margin-top:15px;padding:10px;border-radius:4px;font-weight:600;}
+    .status-approved{background-color:#d4edda;color:#155724;border:1px solid #c3e6cb;}
+    .status-rejected{background-color:#f8d7da;color:#721c24;border:1px solid #f5c6cb;}
+    .status-pending{background-color:#d1ecf1;color:#0c5460;border:1px solid #bee5eb;}
+    
+    @media print{body{background-color:white;}.container{box-shadow:none;margin:0;}.header{background:white;}}
+    @media (max-width:768px){.header{flex-direction:column;text-align:center;}.form-table .label,.form-table .field{width:100%;display:block;}.form-table td{display:block;width:100%;}}
+  </style>
+</head>
+<body>
+  <h1>Fiche RCA (Approbateur)</h1>
+
+        <form id="rcaView">
+        <div class="section">
+          <h2 class="section-title">Report Summary & Current Status</h2>
+          <table class="form-table">
+            <tr>
+              <td class="label">Incident Statement<span class="required">*</span></td>
+              <td class="field full-width">
+                <textarea class="textarea-field" name="titre" id="titre" required></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">Incident N°</td>
+              <td class="field half-width">
+                <input type="text" class="input-field" name="incidentNumber" id="incidentNumber" value="INC-2025-12345" disabled>
+              </td>
+              <td class="label">Incident Severity</td>
+              <td class="field half-width">
+                <div class="checkbox-group">
+                  <div class="checkbox-item">
+                    <input type="checkbox" name="severity" value="critical" id="severityCritical">
+                    <label for="severityCritical">Critical</label>
+                  </div>
+                  <div class="checkbox-item">
+                    <input type="checkbox" name="severity" value="major" id="severityMajor">
+                    <label for="severityMajor">Major</label>
+                  </div>
+                  <div class="checkbox-item">
+                    <input type="checkbox" name="severity" value="minor" id="severityMinor">
+                    <label for="severityMinor">Minor</label>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">Customer Name</td>
+              <td class="field half-width">
+                <input type="text" class="input-field" name="customerName" id="customerName" value="Client ABC" disabled>
+              </td>
+              <td class="label">Product Name</td>
+              <td class="field half-width">
+                <input type="text" class="input-field" name="plateforme" id="plateforme">
+              </td>
+            </tr>
+            <tr>
+              <td class="label">Date/time of incident</td>
+              <td class="field half-width">
+                <label style="display:block;font-size:12px;color:#6c757d;margin-bottom:5px;">Reported :</label>
+                <input type="text" class="input-field" name="reportedDateTime" id="reportedDateTime" value="15/01/2025 14:30" disabled>
+                <label style="display:block;font-size:12px;color:#6c757d;margin-bottom:5px;">Restored :</label>
+                <input type="text" class="input-field" name="restoredDateTime" id="restoredDateTime" value="15/01/2025 16:45" disabled>
+              </td>
+              <td class="label">Product name and Version</td>
+              <td class="field half-width">
+                <input type="text" class="input-field" name="productVersion" id="productVersion">
+              </td>
+            </tr>
+            <tr>
+              <td class="label">RCA Report status</td>
+              <td class="field half-width">
+                <div class="checkbox-group">
+                  <div class="checkbox-item">
+                    <input type="checkbox" name="rcaStatus" value="preliminary" id="rcaStatusPreliminary">
+                    <label for="rcaStatusPreliminary">Preliminary</label>
+                  </div>
+                  <div class="checkbox-item">
+                    <input type="checkbox" name="rcaStatus" value="final" id="rcaStatusFinal">
+                    <label for="rcaStatusFinal">Final</label>
+                  </div>
+                </div>
+              </td>
+              <td class="label">RCA Submission date (dd/mm/yy)</td>
+              <td class="field half-width">
+                <input type="text" class="input-field" name="rcaSubmissionDate" id="rcaSubmissionDate" value="16/01/2025" disabled>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">Problem Category</td>
+              <td class="field half-width">
+                <input type="text" class="input-field" name="problemCategory" id="problemCategory" value="Entreprise Application" disabled>
+              </td>
+              <td class="label">Sub Category</td>
+              <td class="field half-width">
+                <input type="text" class="input-field" name="problemSubCategory" id="problemSubCategory" value="Authentication" disabled>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">Service Impact</td>
+              <td class="field half-width">
+                <div class="checkbox-group">
+                  <div class="checkbox-item">
+                    <input type="checkbox" name="serviceImpact" value="full" id="serviceImpactFull">
+                    <label for="serviceImpactFull">Full</label>
+                  </div>
+                  <div class="checkbox-item">
+                    <input type="checkbox" name="serviceImpact" value="partial" id="serviceImpactPartial">
+                    <label for="serviceImpactPartial">Partial</label>
+                  </div>
+                </div>
+              </td>
+              <td class="label">Duration of Service Impact (hh:mm:ss)</td>
+              <td class="field half-width">
+                <input type="text" class="input-field" name="serviceImpactDuration" id="serviceImpactDuration" value="02:15:00" disabled>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">Incident Impact (Business Impact)</td>
+              <td class="field full-width">
+                <input type="text" class="input-field" name="businessImpact" id="businessImpact" value="Arrêt complet du service d'authentification" disabled>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">Current Status</td>
+              <td class="field full-width">
+                <input type="text" class="input-field" name="statut" id="statut" placeholder="Statut actuel de l'incident">
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">Problem statement</h2>
+          <textarea class="textarea-field" name="description" id="description" placeholder="1. Problem statement"></textarea>
+        </div>
+        <div class="section">
+          <h2 class="section-title">Root cause(s)</h2>
+          <textarea class="textarea-field" name="cause" id="cause" placeholder="2. Root cause"></textarea>
+        </div>
+        <div class="section">
+          <h2 class="section-title">Way forward / Prevention</h2>
+          <textarea class="textarea-field" name="action" id="action" placeholder="3. Way forward/Prevention"></textarea>
+        </div>
+
+        <div class="section action-history">
+          <h2 class="section-title">Document Action History</h2>
+          <table class="action-table">
+            <tr><td colspan="3" class="action-header">Document Action History</td></tr>
+            <tr><th>Action</th><th>By (Name with Mail ID)</th><th>Date/Time</th></tr>
+            <tr>
+              <td>RCA Requested by</td>
+              <td><input type="text" class="input-field" name="rcaRequestedBy" id="rcaRequestedBy"></td>
+              <td><input type="text" class="input-field" name="rcaRequestedDate" id="rcaRequestedDate" placeholder="DD/MM/YYYY HH:MM"></td>
+            </tr>
+            <tr>
+              <td>RCA Submitted by</td>
+              <td><input type="text" class="input-field" name="rcaSubmittedBy" id="rcaSubmittedBy"></td>
+              <td><input type="text" class="input-field" name="rcaSubmittedDate" id="rcaSubmittedDate" placeholder="DD/MM/YYYY HH:MM"></td>
+            </tr>
+            <tr>
+              <td>RCA Reviewed by</td>
+              <td><input type="text" class="input-field" name="rcaReviewedBy" id="rcaReviewedBy"></td>
+              <td><input type="text" class="input-field" name="rcaReviewedDate" id="rcaReviewedDate" placeholder="DD/MM/YYYY HH:MM"></td>
+            </tr>
+            <tr>
+              <td>RCA Approved by</td>
+              <td><input type="text" class="input-field" name="rcaApprovedBy" id="rcaApprovedBy"></td>
+              <td><input type="text" class="input-field" name="rcaApprovedDate" id="rcaApprovedDate" placeholder="DD/MM/YYYY HH:MM"></td>
+            </tr>
+          </table>
+        </div>
+      </form>
+
+     <form id="rca-approval-form"></form>
+          <input type="hidden" name="idIncident" id="idIncident_hidden" value="">
+          
+          <label for="commentaire">Commentaire (obligatoire en cas de rejet) :</label><br>
+          <textarea name="commentaire" id="commentaire" rows="4" style="width:100%;margin-top:10px;padding:10px;border:1px solid #ced4da;border-radius:4px;"></textarea>
+          
+          <div class="approval-buttons">
+            <button type="submit" name="decision" value="ok" class="btn-approval btn-approve">
+              ✅ Approuver le RCA
+            </button>
+            <button type="submit" name="decision" value="nonok" class="btn-approval btn-reject">
+              ❌ Rejeter (corrections nécessaires)
+            </button>
+          </div>
+        </form>
+
+  <script>
+    const API_BASE='http://localhost:3001';
+
+    function getIncidentId() {
+      return document.getElementById('idIncident').value.trim();
+    }
+
+    function showStatus(text,type='pending'){
+      const el=document.getElementById('submit-status');
+      el.style.display='block'; el.textContent=text;
+      el.className='status-message status-'+(type==='approved'?'approved':type==='rejected'?'rejected':'pending');
+    }
+
+    document.getElementById('rca-approval-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const decision=e.submitter.value;
+      const comment=document.getElementById('commentaire').value.trim();
+      if(decision==='nonok' && !comment){alert('Commentaire obligatoire en cas de rejet');return;}
+      const payload={status:decision==='ok'?'OK':'NON_OK',comment};
+      try{
+        showStatus('🔁 Traitement...','pending');
+        const resp=await fetch(`${API_BASE}/approve/${encodeURIComponent(getIncidentId())}`,{
+          method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
+        });
+        if(!resp.ok) throw new Error(await resp.text());
+        if(payload.status==='OK'){
+          showStatus('✅ RCA approuvé.','approved');
+        }else{
+          showStatus('❌ RCA rejeté.','rejected');
+        }
+      }catch(err){
+        console.error(err);showStatus('❌ Erreur: '+err.message,'rejected');
+      }
+    });
+  </script>
+</body>
+</html>
